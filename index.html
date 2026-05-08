@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroMart - Multi Payment E-Commerce</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 32px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 3fr 1fr;
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: 0.3s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .product-content {
+      padding: 15px;
+    }
+
+    .product-content h3 {
+      margin-bottom: 10px;
+    }
+
+    .warehouse {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: #111827;
+      color: white;
+      padding: 12px;
+    }
+
+    .add-btn:hover {
+      background: #374151;
+    }
+
+    .checkout {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 100px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .checkout h2 {
+      margin-bottom: 20px;
+    }
+
+    .cart-item {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .cart-item p {
+      margin-bottom: 4px;
+    }
+
+    .summary {
+      margin-top: 20px;
+      border-top: 1px solid #d1d5db;
+      padding-top: 15px;
+    }
+
+    .summary div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .green {
+      color: green;
+    }
+
+    .payment-box {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: #16a34a;
+      color: white;
+      padding: 14px;
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .primary-btn:hover {
+      background: #15803d;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: white;
+      border: 1px solid #d1d5db;
+      padding: 14px;
+      margin-top: 15px;
+    }
+
+    .error {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    .success {
+      background: #dcfce7;
+      color: #166534;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    .shipment {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .requirements {
+      background: white;
+      margin: 30px;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .requirements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .requirement-card {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    @media(max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .checkout {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ElectroMart</h1>
+    <p>Multi Payment E-Commerce Prototype</p>
+  </div>
+
+  <div>
+    <h3>Loyalty Points: ₹2500</h3>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="products" id="products"></div>
+
+  <div class="checkout">
+    <h2>Checkout</h2>
+
+    <div id="cartItems"></div>
+
+    <div class="summary">
+      <div>
+        <span>Subtotal</span>
+        <span id="subtotal">₹0</span>
+      </div>
+
+      <div class="green">
+        <span>Loyalty Discount</span>
+        <span id="discount">- ₹0</span>
+      </div>
+
+      <div>
+        <strong>Total</strong>
+        <strong id="total">₹0</strong>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px;">Split Payments</h3>
+
+    <div id="payments"></div>
+
+    <button class="secondary-btn" onclick="addPaymentMethod()">
+      + Add Payment Method
+    </button>
+
+    <div id="errorBox"></div>
+
+    <button class="primary-btn" onclick="placeOrder()">
+      Place Order
+    </button>
+
+    <div id="orderResult"></div>
+  </div>
+</div>
+
+<script>
+  const products = [
+
+    {
+      id: 1,
+      name: 'Samsung Galaxy S24',
+      price: 74999,
+      warehouse: 'Delhi Warehouse',
+      image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 2,
+      name: 'Sony Headphones',
+      price: 29999,
+      warehouse: 'Bangalore Warehouse',
+      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 3,
+      name: 'iPad Pro',
+      price: 94999,
+      warehouse: 'Hyderabad Warehouse',
+      image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 4,
+      name: 'Dell XPS 15',
+      price: 139999,
+      warehouse: 'Delhi Warehouse',
+      image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 5,
+      name: 'Apple Watch Ultra',
+      price: 89999,
+      warehouse: 'Bangalore Warehouse',
+      image: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 6,
+      name: 'PlayStation 5',
+      price: 54999,
+      warehouse: 'Chennai Warehouse',
+      image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 7,
+      name: 'Canon EOS R10',
+      price: 82999,
+      warehouse: 'Hyderabad Warehouse',
+      image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1200&auto=format&fit=crop'
+    },
+    {
+      id: 8,
+      name: 'JBL Charge 5',
+      price: 14999,
+      warehouse: 'Chennai Warehouse',
+      image: 'https://images.unsplash.com/photo-1589003077984-894e133dabab?q=80&w=1200&auto=format&fit=crop'
+    }
+  ];
+
+  let cart = [];
+  let loyaltyPoints = 2500;
+  let paymentMethods = [
+    {
+      method: 'UPI',
+      amount: 0
+    },
+    {
+      method: 'Wallet',
+      amount: 0
+    }
+  ];
+
+  function renderProducts() {
+    const container = document.getElementById('products');
+
+    container.innerHTML = products.map(product => `
+      <div class="product-card">
+        <img src="${product.image}" alt="${product.name}" />
+
+        <div class="product-content">
+          <h3>${product.name}</h3>
+
+          <p class="warehouse">
+            Ships from: ${product.warehouse}
+          </p>
+
+          <div class="price">₹${product.price.toLocaleString()}</div>
+
+          <button class="add-btn" onclick="addToCart(${product.id})">
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    cart.push(product);
+
+    renderCart();
+  }
+
+  function renderCart() {
+    const cartContainer = document.getElementById('cartItems');
+
+    if(cart.length === 0) {
+      cartContainer.innerHTML = '<p>No items in cart</p>';
+    } else {
+      cartContainer.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <p><strong>${item.name}</strong></p>
+          <p>${item.warehouse}</p>
+          <p>₹${item.price.toLocaleString()}</p>
+        </div>
+      `).join('');
+    }
+
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+
+    const loyaltyDiscount = Math.min(loyaltyPoints, subtotal * 0.1);
+
+    const total = subtotal - loyaltyDiscount;
+
+    document.getElementById('subtotal').innerText = `₹${subtotal.toLocaleString()}`;
+
+    document.getElementById('discount').innerText = `- ₹${loyaltyDiscount.toLocaleString()}`;
+
+    document.getElementById('total').innerText = `₹${total.toLocaleString()}`;
+  }
+
+  function renderPayments() {
+    const paymentContainer = document.getElementById('payments');
+
+    paymentContainer.innerHTML = paymentMethods.map((payment, index) => `
+      <div class="payment-box">
+        <select onchange="updateMethod(${index}, this.value)">
+          <option ${payment.method === 'Credit Card' ? 'selected' : ''}>Credit Card</option>
+          <option ${payment.method === 'Debit Card' ? 'selected' : ''}>Debit Card</option>
+          <option ${payment.method === 'UPI' ? 'selected' : ''}>UPI</option>
+          <option ${payment.method === 'Wallet' ? 'selected' : ''}>Wallet</option>
+          <option ${payment.method === 'Gift Card' ? 'selected' : ''}>Gift Card</option>
+        </select>
+
+        <input
+          type="number"
+          placeholder="Enter Amount"
+          value="${payment.amount}"
+          onchange="updateAmount(${index}, this.value)"
+        />
+      </div>
+    `).join('');
+  }
+
+  function addPaymentMethod() {
+    paymentMethods.push({
+      method: 'Gift Card',
+      amount: 0
+    });
+
+    renderPayments();
+  }
+
+  function updateMethod(index, value) {
+    paymentMethods[index].method = value;
+  }
+
+  function updateAmount(index, value) {
+    paymentMethods[index].amount = Number(value);
+  }
+
+  function placeOrder() {
+    const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+
+    const loyaltyDiscount = Math.min(loyaltyPoints, subtotal * 0.1);
+
+    const total = subtotal - loyaltyDiscount;
+
+    const paidAmount = paymentMethods.reduce((sum, payment) => sum + payment.amount, 0);
+
+    const errorBox = document.getElementById('errorBox');
+
+    errorBox.innerHTML = '';
+
+    if(cart.length === 0) {
+      errorBox.innerHTML = `
+        <div class="error">
+          Cart is empty.
+        </div>
+      `;
+
+      return;
+    }
+
+    if(paidAmount !== total) {
+      errorBox.innerHTML = `
+        <div class="error">
+          Payment split total must equal ₹${total.toLocaleString()}.
+        </div>
+      `;
+
+      return;
+    }
+
+    const failedPayment = paymentMethods.find(payment => payment.method === 'Wallet');
+
+    if(failedPayment) {
+      errorBox.innerHTML = `
+        <div class="error">
+          Wallet payment failed. Retry or switch payment method without losing cart state.
+        </div>
+      `;
+
+      return;
+    }
+
+    const shipmentGroups = {};
+
+    cart.forEach(item => {
+      if(!shipmentGroups[item.warehouse]) {
+        shipmentGroups[item.warehouse] = [];
+      }
+
+      shipmentGroups[item.warehouse].push(item);
+    });
+
+    let shipmentHTML = `
+      <div class="success">
+        Order placed successfully.
+      </div>
+
+      <h3 style="margin-top:20px;">Shipment Tracking</h3>
+    `;
+
+    Object.keys(shipmentGroups).forEach(warehouse => {
+      const trackingId = 'TRK-' + Math.floor(Math.random() * 100000);
+
+      shipmentHTML += `
+        <div class="shipment">
+          <h4>${warehouse}</h4>
+
+          <p>Tracking ID: ${trackingId}</p>
+
+          <span class="badge">In Transit</span>
+
+          <p style="margin-top:10px;">
+            ${shipmentGroups[warehouse].map(item => item.name).join(', ')}
+          </p>
+        </div>
+      `;
+    });
+
+    shipmentHTML += `
+      <button class="secondary-btn" onclick="showRefunds()">
+        Simulate Refund Flow
+      </button>
+
+      <div id="refundSection"></div>
+    `;
+
+    document.getElementById('orderResult').innerHTML = shipmentHTML;
+  }
+
+  function showRefunds() {
+    const refundSection = document.getElementById('refundSection');
+
+    refundSection.innerHTML = `
+      <div class="shipment" style="background:#fefce8; margin-top:15px;">
+        <h4>Refund Distribution</h4>
+
+        ${paymentMethods.map(payment => `
+          <p style="margin-top:10px;">
+            ₹${payment.amount.toLocaleString()} refunded to ${payment.method}
+          </p>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  renderProducts();
+  renderCart();
+  renderPayments();
+</script>
+
+</body>
+</html>
